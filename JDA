@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>JDA Tools | Report Phishing</title>
+
+<style>
+body{
+  margin:0;font-family:Arial;
+  background:radial-gradient(circle at top,#0f172a,#020617);
+  color:#e5e7eb
+}
+header{
+  background:#020617;padding:14px 30px;
+  display:flex;justify-content:space-between
+}
+header b{color:#38bdf8}
+nav button{
+  background:#1e293b;color:#fff;border:1px solid #334155;
+  padding:6px 10px;margin-left:6px;cursor:pointer
+}
+nav button:hover{background:#2563eb}
+.container{padding:30px}
+.card{
+  background:rgba(15,23,42,.9);
+  padding:20px;border-radius:14px;
+  margin-bottom:25px;box-shadow:0 0 25px #000
+}
+.hidden{display:none}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:15px}
+textarea,input{
+  width:100%;background:#020617;color:#e5e7eb;
+  border:1px solid #334155;border-radius:8px;padding:10px
+}
+button.main{
+  background:#2563eb;border:none;color:#fff;
+  padding:10px 20px;border-radius:20px;cursor:pointer
+}
+button.main:hover{background:#1d4ed8}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid #334155;padding:8px;vertical-align:top}
+.badge{
+  padding:3px 8px;border-radius:12px;font-size:11px;
+  display:inline-block;margin-bottom:4px
+}
+.google{background:#1d4ed8}
+.phishing{background:#7f1d1d}
+.amp{background:#92400e}
+.tujuan{background:#065f46}
+.copy-btn{
+  display:block;font-size:11px;margin-bottom:4px;cursor:pointer
+}
+footer{text-align:center;opacity:.6;font-size:13px;margin:30px}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div><b>JDA</b> TOOLS</div>
+  <nav>
+    <button onclick="home()">HOME</button>
+    <button onclick="report()">REPORT PHISHING</button>
+  </nav>
+</header>
+
+<div class="container">
+
+<div id="home">
+  <h1>SELAMAT DATANG DI JDA TOOLS</h1>
+  <p>Bantuan website untuk report phishing</p>
+</div>
+
+<div id="report" class="hidden">
+
+<div class="card">
+<h2>BANTUAN WEBSITE UNTUK REPORT PHISHING</h2>
+</div>
+
+<div class="card">
+<h3>Input & Setup</h3>
+<div class="grid">
+  <div>
+    <label>Paste Data</label>
+    <textarea id="pasteData" rows="8"></textarea>
+  </div>
+  <div>
+    <label>Upload File (.txt)</label>
+    <input type="file" id="fileInput" accept=".txt">
+  </div>
+  <div>
+    <label>Sub Nama</label>
+    <input type="text" id="subNama" value="JDA PAGI">
+  </div>
+</div>
+<br>
+<button class="main" onclick="proses()">Proses Data</button>
+<button class="main" onclick="exportTxt()">Export TXT</button>
+</div>
+
+<div class="card">
+<h3>Daftar Korban Phishing</h3>
+<table>
+<thead>
+<tr>
+<th>No</th>
+<th>Link</th>
+<th>Copy</th>
+<th>Report</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="hasil"></tbody>
+</table>
+</div>
+
+</div>
+</div>
+
+<footer>© 2025 Andri. All rights reserved.</footer>
+
+<script>
+const homeEl=document.getElementById("home");
+const reportEl=document.getElementById("report");
+
+function home(){reportEl.classList.add("hidden");homeEl.classList.remove("hidden")}
+function report(){homeEl.classList.add("hidden");reportEl.classList.remove("hidden")}
+
+let allData=[];
+
+function proses(){
+  hasil.innerHTML="";allData=[];
+  let data=pasteData.value.split("\n").map(x=>x.trim()).filter(x=>x);
+
+  if(fileInput.files.length){
+    const r=new FileReader();
+    r.onload=e=>{
+      const f=e.target.result.split("\n").map(x=>x.trim()).filter(x=>x);
+      tampilkan([...data,...f]);
+    };
+    r.readAsText(fileInput.files[0]);
+  } else tampilkan(data);
+}
+
+function tampilkan(data){
+  allData=data;
+  data.forEach((link,i)=>{
+    const g=`https://search.google.com/search-console/report-spam?url=${encodeURIComponent(link)}`;
+    const sb=`https://safebrowsing.google.com/safebrowsing/report_phish/?url=${encodeURIComponent(link)}`;
+    const pr=`https://phish.report/${encodeURIComponent(link)}`;
+    const tr=document.createElement("tr");
+    tr.innerHTML=`
+<td>${i+1}</td>
+<td>
+<span class="badge google">Google</span> ${link}<br>
+<span class="badge phishing">Phishing</span> ${link}<br>
+<span class="badge amp">AMP</span> ${link}<br>
+<span class="badge tujuan">Tujuan</span> ${link}
+</td>
+<td>
+<button class="copy-btn" onclick="copy('${link}')">Copy Google</button>
+<button class="copy-btn" onclick="copy('${link}')">Copy Phishing</button>
+<button class="copy-btn" onclick="copy('${link}')">Copy AMP</button>
+<button class="copy-btn" onclick="copy('${link}')">Copy Tujuan</button>
+<button class="copy-btn" onclick="copy('${link}')">Copy Semua</button>
+</td>
+<td>
+<a href="${g}" target="_blank">Console</a><br>
+<a href="${sb}" target="_blank">SafeBrowsing</a><br>
+<a href="${pr}" target="_blank">phish.report</a>
+</td>
+<td>${new Date().toLocaleDateString()}<br>${subNama.value}</td>
+`;
+    hasil.appendChild(tr);
+  });
+}
+
+function copy(t){
+  navigator.clipboard.writeText(t);
+  alert("Disalin");
+}
+
+function exportTxt(){
+  if(!allData.length)return alert("Tidak ada data");
+  const blob=new Blob([allData.join("\n")],{type:"text/plain"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="hasil-report.txt";
+  a.click();
+}
+</script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>JDA Tools | Report Phishing</title>
+
+<style>
+body{
+  margin:0;font-family:Arial;
+  background:radial-gradient(circle at top,#0f172a,#020617);
+  color:#e5e7eb
+}
+header{
+  background:#020617;padding:14px 30px;
+  display:flex;justify-content:space-between
+}
+header b{color:#38bdf8}
+nav button{
+  background:#1e293b;color:#fff;border:1px solid #334155;
+  padding:6px 10px;margin-left:6px;cursor:pointer
+}
+nav button:hover{background:#2563eb}
+.container{padding:30px}
+.card{
+  background:rgba(15,23,42,.9);
+  padding:20px;border-radius:14px;
+  margin-bottom:25px;box-shadow:0 0 25px #000
+}
+.hidden{display:none}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:15px}
+textarea,input{
+  width:100%;background:#020617;color:#e5e7eb;
+  border:1px solid #334155;border-radius:8px;padding:10px
+}
+button.main{
+  background:#2563eb;border:none;color:#fff;
+  padding:10px 20px;border-radius:20px;cursor:pointer
+}
+button.main:hover{background:#1d4ed8}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid #334155;padding:8px;vertical-align:top}
+.badge{
+  padding:3px 8px;border-radius:12px;font-size:11px;
+  display:inline-block;margin-bottom:4px
+}
+.google{background:#1d4ed8}
+.phishing{background:#7f1d1d}
+.amp{background:#92400e}
+.tujuan{background:#065f46}
+.copy-btn{
+  display:block;font-size:11px;margin-bottom:4px;cursor:pointer
+}
+footer{text-align:center;opacity:.6;font-size:13px;margin:30px}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div><b>JDA</b> TOOLS</div>
+  <nav>
+    <button onclick="home()">HOME</button>
+    <button onclick="report()">REPORT PHISHING</button>
+  </nav>
+</header>
+
+<div class="container">
+
+<div id="home">
+  <h1>SELAMAT DATANG DI JDA TOOLS</h1>
+  <p>Bantuan website untuk report phishing</p>
+</div>
+
+<div id="report" class="hidden">
+
+<div class="card">
+<h2>BANTUAN WEBSITE UNTUK REPORT PHISHING</h2>
+</div>
+
+<div class="card">
+<h3>Input & Setup</h3>
+<div class="grid">
+  <div>
+    <label>Paste Data</label>
+    <textarea id="pasteData" rows="8"></textarea>
+  </div>
+  <div>
+    <label>Upload File (.txt)</label>
+    <input type="file" id="fileInput" accept=".txt">
+  </div>
+  <div>
+    <label>Sub Nama</label>
+    <input type="text" id="subNama" value="JDA PAGI">
+  </div>
+</div>
+<br>
+<button class="main" onclick="proses()">Proses Data</button>
+<button class="main" onclick="exportTxt()">Export TXT</button>
+</div>
+
+<div class="card">
+<h3>Daftar Korban Phishing</h3>
+<table>
+<thead>
+<tr>
+<th>No</th>
+<th>Link</th>
+<th>Copy</th>
+<th>Report</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="hasil"></tbody>
+</table>
+</div>
+
+</div>
+</div>
+
+<footer>© 2025 Andri. All rights reserved.</footer>
+
+<script>
+const homeEl=document.getElementById("home");
+const reportEl=document.getElementById("report");
+
+function home(){reportEl.classList.add("hidden");homeEl.classList.remove("hidden")}
+function report(){homeEl.classList.add("hidden");reportEl.classList.remove("hidden")}
+
+let allData=[];
+
+function proses(){
+  hasil.innerHTML="";allData=[];
+  let data=pasteData.value.split("\n").map(x=>x.trim()).filter(x=>x);
+
+  if(fileInput.files.length){
+    const r=new FileReader();
+    r.onload=e=>{
+      const f=e.target.result.split("\n").map(x=>x.trim()).filter(x=>x);
+      tampilkan([...data,...f]);
+    };
+    r.readAsText(fileInput.files[0]);
+  } else tampilkan(data);
+}
+
+function tampilkan(data){
+  allData = data;
+
+  data.forEach((link,i)=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${i+1}</td>
+      <td>
+        <span class="badge google">Google</span> ${link}<br>
+        <span class="badge phishing">Phishing</span> ${link}<br>
+        <span class="badge amp">AMP</span> ${link}<br>
+        <span class="badge tujuan">Tujuan</span> ${link}
+      </td>
+      <td>
+        <button class="copy-btn" onclick="openConsole('${link}')">Console</button>
+        <button class="copy-btn" onclick="openSafeBrowsing()">SafeBrowsing</button>
+        <button class="copy-btn" onclick="phishReport()">PhishReport</button>
+      </td>
+      <td>${new Date().toLocaleDateString()}<br>${subNama.value}</td>
+    `;
+    hasil.appendChild(tr);
+  });
+}
+
+    hasil.appendChild(tr);
+  });
+}
+
+function copy(t){
+  navigator.clipboard.writeText(t);
+  alert("Disalin");
+}
+
+function exportTxt(){
+  if(!allData.length)return alert("Tidak ada data");
+  const blob=new Blob([allData.join("\n")],{type:"text/plain"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="hasil-report.txt";
+  a.click();
+}
+</script>
+
+</body>
+</html>
+{
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+  background: radial-gradient(circle, #001a0f, #000);
+  color: #00ff88;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.container {
+  width: 420px;
+  padding: 25px;
+  border-radius: 15px;
+  background: rgba(0, 0, 0, 0.7);
+  box-shadow: 0 0 30px #00ff88;
+  text-align: center;
+}
+
+.header {
+  border: 2px solid #00ff88;
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+
+.header span {
+  color: #00ff88;
+  text-shadow: 0 0 10px #00ff88;
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+button {
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  background: #001f14;
+  color: #00ff88;
+  cursor: pointer;
+  font-weight: bold;
+  box-shadow: inset 0 0 8px #00ff88;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #00ff88;
+  color: #000;
+  box-shadow: 0 0 15px #00ff88;
+}
+
+#output {
+  margin-top: 20px;
+  font-size: 14px;
+  opacity: 0.9;
+}
